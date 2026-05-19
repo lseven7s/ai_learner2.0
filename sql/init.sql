@@ -1,0 +1,75 @@
+CREATE DATABASE IF NOT EXISTS ai_learning_helper DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE ai_learning_helper;
+
+DROP TABLE IF EXISTS study_record;
+DROP TABLE IF EXISTS course;
+DROP TABLE IF EXISTS learning_plan;
+DROP TABLE IF EXISTS user;
+
+CREATE TABLE user (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    username VARCHAR(50) NOT NULL COMMENT '用户名',
+    password VARCHAR(200) NOT NULL COMMENT '密码',
+    nickname VARCHAR(50) DEFAULT NULL COMMENT '昵称',
+    email VARCHAR(100) DEFAULT NULL COMMENT '邮箱',
+    avatar VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
+    role VARCHAR(20) NOT NULL DEFAULT 'USER' COMMENT '角色',
+    status INT NOT NULL DEFAULT 1 COMMENT '状态 1启用 0禁用',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_username (username),
+    KEY idx_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+CREATE TABLE learning_plan (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    title VARCHAR(200) NOT NULL COMMENT '计划标题',
+    description TEXT DEFAULT NULL COMMENT '计划描述',
+    start_date DATE DEFAULT NULL COMMENT '开始日期',
+    end_date DATE DEFAULT NULL COMMENT '结束日期',
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT '状态 DRAFT/IN_PROGRESS/COMPLETED/ABANDONED',
+    ai_generated TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否AI生成 0否1是',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    KEY idx_user_id (user_id),
+    KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='学习计划表';
+
+CREATE TABLE course (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    title VARCHAR(200) NOT NULL COMMENT '课程标题',
+    description TEXT DEFAULT NULL COMMENT '课程描述',
+    category VARCHAR(100) DEFAULT NULL COMMENT '课程分类',
+    cover_url VARCHAR(500) DEFAULT NULL COMMENT '封面URL',
+    resource_url VARCHAR(500) DEFAULT NULL COMMENT '资源URL',
+    status VARCHAR(20) NOT NULL DEFAULT 'WANT_TO_LEARN' COMMENT '状态 WANT_TO_LEARN/LEARNING/COMPLETED',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    KEY idx_user_id (user_id),
+    KEY idx_category (category),
+    KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='课程资源表';
+
+CREATE TABLE study_record (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    plan_id BIGINT DEFAULT NULL COMMENT '关联学习计划ID',
+    course_id BIGINT DEFAULT NULL COMMENT '关联课程ID',
+    study_date DATE NOT NULL COMMENT '学习日期',
+    duration_minutes INT NOT NULL DEFAULT 0 COMMENT '学习时长(分钟)',
+    content TEXT DEFAULT NULL COMMENT '学习内容',
+    mood VARCHAR(20) NOT NULL DEFAULT 'NORMAL' COMMENT '学习心情 GOOD/NORMAL/BAD',
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    KEY idx_user_id (user_id),
+    KEY idx_plan_id (plan_id),
+    KEY idx_course_id (course_id),
+    KEY idx_study_date (study_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='学习记录表';
